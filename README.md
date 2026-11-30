@@ -9,6 +9,12 @@ format, its event-flag scheme, its text engine and its sprite handling all diffe
 This package is the adapter that teaches the studio to read and write that tree,
 and nine commands that work on it directly.
 
+## AI disclosure
+
+pokeprism-devtools was developed with substantial assistance from AI coding agents, with humans leading the ideas, architecture, design decisions, testing, and debugging.
+
+We say this openly because AI assistance fundamentally shaped how the project was built. If you're not comfortable using AI-developed software, pokeprism-devtools might not be for you.
+
 ## Install
 
 ```bash
