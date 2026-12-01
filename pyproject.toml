@@ -13,6 +13,9 @@ authors = [{name = "ricccec", email = "65662894+ricccec@users.noreply.github.com
 requires-python = ">=3.11"
 dependencies = ["pret-toolkit", "crystal-studio-api", "questionary", "Pillow"]
 
+[project.optional-dependencies]
+checks = ["pyflakes"]
+
 [project.scripts]
 prism-dev       = "pokeprism_devtools.dev_server.cli:main"
 prism-maps      = "pokeprism_devtools.map_inspect:main"
@@ -40,6 +43,7 @@ Issues = "https://github.com/ricccec/pokeprism-devtools/issues"
 where = ["src"]
 
 [tool.pret-test]
+checks = ["pyflakes"]
 
 [tool.pret-test.upstreams.pokecrystal]
 url = "https://github.com/pret/pokecrystal"

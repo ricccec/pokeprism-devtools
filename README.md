@@ -59,12 +59,20 @@ whole point of the plugin seam.
 
 ## Tests
 
+`pret-test` runs this repo's tests and its static checks, which need pyflakes
+([pret-toolkit's README](https://github.com/ricccec/pret-toolkit#testing) explains
+the difference). After the normal install, add it from the root of this repo:
+
+```bash
+pip install -e '.[checks]'
+```
+
 ```bash
 pret-test               # the whole suite, against the pinned game trees
 pret-test --worktree    # the same, against your own checkouts, edits and all
 ```
 
-Plain scripts, not pytest: each prints `ok`/`FAIL` lines and exits non-zero.
+The tests are plain scripts, not pytest: each prints `ok`/`FAIL` lines and exits non-zero.
 `pret-test` ships with `pret-toolkit`, so it is on `$PATH` once this repo is
 installed; run it from anywhere inside the repo.
 
@@ -82,9 +90,9 @@ the URL otherwise — so neither your edits nor your branch change the result.
 Your checkout is found the way every command here finds one: `$<NAME>_TREE`
 (`$POKECRYSTAL_TREE`, say), or a conventional place such as `~/code/<name>`.
 `pret-test --fetch` fetches them and prints where they are. The copies hold no
-build output, so checks that need a ROM skip until you run `make` in one. A
-skipped check is counted and reported rather than passed, and `--strict` fails
-the run on one.
+build output, so test cases that need a ROM skip until you run `make` in one. A
+skipped test case is counted and reported rather than passed, and `--strict`
+fails the run on one.
 
 `--worktree` is for seeing what your own edits do. A test that fails there
 because of an edit in *your* tree is a fact about your checkout: record it in
