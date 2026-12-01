@@ -341,9 +341,6 @@ def test_no_hack_is_named(tmp: Path) -> None:
     # `built_roms` explains the polished fallback by naming polished.
     import ast
     tree = ast.parse(Path(paths.__file__).read_text())
-    docstrings = {id(ast.get_docstring(n, clean=False))
-                  for n in ast.walk(tree)
-                  if isinstance(n, (ast.Module, ast.FunctionDef, ast.ClassDef))}
     live = [n.value for n in ast.walk(tree)
             if isinstance(n, ast.Constant) and isinstance(n.value, str)
             and not any(n.value == d for d in

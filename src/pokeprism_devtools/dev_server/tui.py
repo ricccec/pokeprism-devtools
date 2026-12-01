@@ -14,10 +14,13 @@ the non-interactive flags (`--no-tui`, `--out`, `--no-launch`,
 from __future__ import annotations
 
 import datetime as dt
+import importlib.util
 import json
 import sys
 import threading
+from collections.abc import Callable
 from pathlib import Path
+from typing import TYPE_CHECKING, Any
 
 from pokeprism_devtools.prism.save import roms
 from pret_toolkit.shared import paths
@@ -25,6 +28,9 @@ from pret_toolkit.shared import paths
 from . import apply, inventory, playtest
 from .state import (BagMenu, FlagMenu, PartyMenu, PlayerMenu, PositionMenu,
                     PresetMenu, TmhmMenu)
+
+if TYPE_CHECKING:
+    from questionary import Choice
 
 #: How often the background watcher asks whether the ROM was rebuilt. A `stat`
 #: of one file, so the cost is nil; the thing it is watching for is a `make` in
@@ -47,9 +53,7 @@ def run(
     auto_relaunch: bool = False,
 ) -> int:
     """Entrypoint. Returns a process exit code."""
-    try:
-        import questionary  # noqa: F401
-    except ImportError:
+    if importlib.util.find_spec("questionary") is None:
         print(
             "TUI requires `questionary`. Reinstall pokeprism-devtools:\n"
             "    pipx install --force <path-to-pokeprism-devtools>\n"
@@ -163,7 +167,7 @@ class DevServer(
             print("\nSameBoy is still running — leaving it alone. Close it manually when done.")
         return 0
 
-    def _handlers(self) -> dict:
+    def _handlers(self) -> dict[str, Callable[[], None]]:
         """What each menu entry runs. Keyed by the value `_build_menu_rows` offers, so
         an entry that stops being reachable is a `KeyError` here rather than a
         row that quietly does nothing."""
@@ -179,8 +183,8 @@ class DevServer(
         }
 
     def _print_status_block(self) -> None:
-        player = self.state.get("player") or {}
-        map_ = self.state.get("map") or {}
+        player: dict[str, Any] = self.state.get("player") or {}
+        map_: dict[str, Any] = self.state.get("map") or {}
         sb = "running" if self.emulator.running else "not running"
         sym_when = dt.datetime.fromtimestamp(self.sym_mtime).strftime("%Y-%m-%d %H:%M:%S")
         rom = paths.find_built_rom(self.root, prefer=self._prefer_rom())
@@ -196,7 +200,7 @@ class DevServer(
             f"           map:    {map_.get('name', '?')}  "
             f"at ({map_.get('x', '?')}, {map_.get('y', '?')})"
         )
-        party_state = self.state.get("party") or []
+        party_state: list[dict[str, Any]] = self.state.get("party") or []
         if party_state:
             descs = ", ".join(
                 f"{m.get('species', '?')}@L{m.get('level', '?')}"
@@ -215,7 +219,7 @@ class DevServer(
         else:
             counts = "(template)"
         print(f"           items:  {counts}")
-        flags_state = self.state.get("flags") or {}
+        flags_state: dict[str, list[str]] = self.state.get("flags") or {}
         n_ev = len(flags_state.get("event", []))
         n_en = len(flags_state.get("engine", []))
         print(f"           flags:  {n_ev} event, {n_en} engine")
@@ -315,7 +319,7 @@ class DevServer(
             return str(path)
 
 
-def _build_menu_rows(*, running: bool) -> list:
+def _build_menu_rows(*, running: bool) -> list[Choice]:
     """The top menu. Grouped by how often you reach for a thing rather than by
     what it does — launching and the two you retune between launches first, the
     four bulk editors below the rule.

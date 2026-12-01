@@ -18,6 +18,7 @@ from ..prism.maps import blocksrc
 
 from ..prism.sprites import render, swatches
 from pret_toolkit.shared import coords
+from pret_toolkit.shared.swatches import tile_color
 
 #: Half-block: the foreground paints the top of the cell, the background the
 #: bottom. So a terminal cell holds *two* stacked pixels, and the vertical
@@ -80,7 +81,8 @@ def print_grid(root: Path, label: str, time_of_day: int = 1, zoom: int | None = 
 
     marks: dict[tuple[int, int], str] = {}
     try:
-        marks = eventheader.markers(eventheader.parse_map(root / f"maps/{label}.asm"))
+        header = eventheader.parse_map(root / f"maps/{label}.asm")
+        marks.update(eventheader.markers(header).items())
     except (eventheader.UnparseableHeader, FileNotFoundError) as e:
         print(f"  (no objects drawn — {e})\n", file=sys.stderr)
 
@@ -88,7 +90,7 @@ def print_grid(root: Path, label: str, time_of_day: int = 1, zoom: int | None = 
     z = zoom or fit_zoom(rows, cols)
 
     def color(ty: int, tx: int) -> swatches.Rgb:
-        return swatches.tile_color(bd.blocks, bd.width, sw, marks, ty, tx)
+        return tile_color(bd.blocks, bd.width, sw, marks, ty, tx)
 
     glyphs = coords.glyph_cells(marks, z)
 

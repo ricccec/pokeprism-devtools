@@ -10,6 +10,7 @@ shared-section guard).
 from __future__ import annotations
 
 import re
+from collections.abc import Callable
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -24,7 +25,7 @@ from .mapspec import MapSpec
 _SECTION_RE = re.compile(r'^\s*SECTION\s+"([^"]+)"')
 
 
-def enclosing_section(path: Path, matches) -> str | None:
+def enclosing_section(path: Path, matches: Callable[[str], bool]) -> str | None:
     """Name of the SECTION that contains the first line for which ``matches``
     returns true, or None if no such line exists. ``matches`` is a predicate on
     the raw line text."""
@@ -53,18 +54,18 @@ def shared_section_conflicts(root: Path, spec: MapSpec) -> list[tuple[str, str, 
     isn't wired yet) — i.e. the tool can manage it.
     """
     label = spec.label
-    checks = [
+    checks: list[tuple[str, Path, Callable[[str], bool], str]] = [
         ("script", root / "maps/map_scripts.asm",
-         lambda ln, inc=f'INCLUDE "{spec.script_asm}"': ln.strip() == inc,
+         lambda ln: ln.strip() == f'INCLUDE "{spec.script_asm}"',
          spec.section_for("script")),
         ("block data", root / "maps/blockdata.asm",
-         lambda ln, lbl=f"{label}_BlockData:": ln.strip() == lbl,
+         lambda ln: ln.strip() == f"{label}_BlockData:",
          spec.section_for("blockdata")),
         ("secondary header", root / "maps/second_map_headers.asm",
          lambda ln: re.match(rf"^\s*map_header_2\s+{re.escape(label)}\s*,", ln) is not None,
          spec.section_for("secondary")),
     ]
-    conflicts = []
+    conflicts: list[tuple[str, str, str]] = []
     for blob, path, pred, expected in checks:
         if not path.exists():
             continue
@@ -148,7 +149,7 @@ def _connections_under(text: str, label: str) -> list[str]:
     for i, ln in enumerate(lines):
         if not head.match(ln):
             continue
-        out = []
+        out: list[str] = []
         for nxt in lines[i + 1:]:
             m = conn.match(nxt)
             if not m:
@@ -238,7 +239,7 @@ def header_pairs(root: Path) -> list[tuple[str, str]]:
     path = root / "maps/second_map_headers.asm"
     if not path.exists():
         return []
-    pairs = []
+    pairs: list[tuple[str, str]] = []
     for ln in path.read_text().splitlines():
         if ln.lstrip().startswith(";"):
             continue

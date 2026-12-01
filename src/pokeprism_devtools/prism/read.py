@@ -1,6 +1,6 @@
 """Prism's read adapter: its maps, poured into the seam's records.
 
-The contract declares the vocabulary — `contract/` owns :class:`crystal_studio_api.Npc`,
+The contract declares the vocabulary — it owns :class:`crystal_studio_api.Npc`,
 :class:`crystal_studio_api.Warp`, :class:`crystal_studio_api.Roof` and the rest — and this
 module fills it in from prism's grammar. The import runs adapter → contract and
 never the other way: a record the contract declares is a record every adapter can
@@ -26,8 +26,10 @@ sprite.
 from __future__ import annotations
 
 import re
+from collections.abc import Callable
 from functools import cached_property
 from pathlib import Path
+from typing import TYPE_CHECKING
 
 import crystal_studio_api as contract
 from .maps import blocksrc
@@ -38,6 +40,9 @@ from .maps import mapsource
 from .sprites import roofs, swatches
 from .dialogue import textbox
 from .battles import wilddata
+
+if TYPE_CHECKING:
+    from ..maplint.context import LintContext
 
 TRAINER_TYPES = ("PERSONTYPE_TRAINER", "PERSONTYPE_GENERICTRAINER")
 PICKUP_TYPES = ("PERSONTYPE_ITEMBALL", "PERSONTYPE_TMHMBALL", "PERSONTYPE_FRUITTREE")
@@ -52,7 +57,7 @@ class Reader:
     cached parse the rules use rather than keeping a second copy of the truth.
     """
 
-    def __init__(self, root: Path, ctx) -> None:
+    def __init__(self, root: Path, ctx: LintContext) -> None:
         self.root = root
         self.ctx = ctx
 
@@ -154,7 +159,7 @@ class Reader:
         return textbox.boxes(self.root)
 
     # -- what a form is sketching -------------------------------------------- #
-    def sketch(self, action) -> contract.Blocks | None:
+    def sketch(self, action: contract.Action) -> contract.Blocks | None:
         """A picture of what an action would put on the grid, before it exists.
 
         Only the new-map action has anything to show — see `Action.sketch`.
@@ -183,7 +188,7 @@ class Reader:
             blocks = dialogue.parse(self.root, path)
         except Exception:                              # noqa: BLE001 - see above
             return {}
-        out = {}
+        out: dict[str, str] = {}
         for b in blocks:
             first = next((ln for ln in dialogue.plain(b).split("\n") if ln.strip()), "")
             out[b.label] = first[:40]
@@ -358,7 +363,7 @@ def _banks(root: Path, label: str) -> dict[str, str]:
     """
     pinned = mapsource.section_banks(root)
     script = mapsource.script_path(root, label)
-    finders = {
+    finders: dict[str, tuple[str, Callable[[str], bool]]] = {
         "block data": ("maps/blockdata.asm",
                        lambda ln: ln.strip() == f"{label}_BlockData:"),
         "script": ("maps/map_scripts.asm",

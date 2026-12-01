@@ -22,10 +22,7 @@ from functools import lru_cache
 from pathlib import Path
 
 from . import render
-#: `tile_color` reads a built swatch the same way for every tree, so it lives in
-#: `shared/`; the `Rgb`/`Swatch` types travel with it. Re-exported here because
-#: this module's callers (map_show, read) still spell them `swatches.Rgb`.
-from pret_toolkit.shared.swatches import Rgb, Swatch, tile_color  # noqa: F401
+from pret_toolkit.shared.swatches import Rgb, Swatch
 
 #: A tileset holds 256 blocks of 16 tiles (tilesets/NN_metatiles.bin is 4096 B).
 BLOCKS = 256

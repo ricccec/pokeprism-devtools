@@ -10,7 +10,7 @@ from __future__ import annotations
 
 import re
 
-from ..prism.maps.mapspec import INTO
+from ..prism.maps.mapspec import INTO, BlobPlacement
 from pret_toolkit.shared.edits import Edit
 
 _SECTION_RE = re.compile(r'^\s*SECTION\s+"([^"]+)"')
@@ -20,8 +20,8 @@ class WiringError(RuntimeError):
     pass
 
 
-def _place(rel: str, text: str, placement, entry: list[str],
-           barrier: str | None = None) -> Edit:
+def place(rel: str, text: str, placement: BlobPlacement, entry: list[str],
+          barrier: str | None = None) -> Edit:
     """Write `entry` where `placement` says it goes.
 
     Both modes are anchor-based and idempotent in the same way the rest of this
@@ -32,7 +32,7 @@ def _place(rel: str, text: str, placement, entry: list[str],
     # must join a section of that name if one already exists — writing a second
     # `SECTION "<name>"` is not a rename, it is a duplicate the linker splits back
     # apart. So a section name you reuse in the form appends, it does not fork.
-    if placement.mode == INTO or _section_exists(text, placement.section):
+    if placement.mode == INTO or section_exists(text, placement.section):
         lines = _append_into_section(text.split("\n"), placement.section, entry, barrier)
         return Edit(rel, True,
                     f"appended into existing section '{placement.section}' "
@@ -44,7 +44,7 @@ def _place(rel: str, text: str, placement, entry: list[str],
                 text.rstrip("\n") + "\n" + "\n".join(block) + "\n", base=text)
 
 
-def _section_exists(text: str, section: str) -> bool:
+def section_exists(text: str, section: str) -> bool:
     """Whether a ``SECTION "<section>"`` is already declared in this file."""
     return any((m := _SECTION_RE.match(ln)) and m.group(1) == section
                for ln in text.splitlines())
@@ -82,31 +82,33 @@ def _append_into_section(lines: list[str], section: str, entry: list[str],
     return lines[:end] + entry + lines[end:]
 
 
-def _group_block(lines, n, delimiter_re):
+def group_block(lines: list[str], n: int,
+                delimiter_re: str) -> tuple[int, int] | None:
     """Return [start, end) line indices of the n-th block delimited by a regex
     (1-based). `start` is the delimiter line; `end` is the next delimiter / EOF."""
     delim = re.compile(delimiter_re)
     starts = [i for i, ln in enumerate(lines) if delim.match(ln)]
     if n < 1 or n > len(starts):
-        return None, None
+        return None
     start = starts[n - 1]
     end = starts[n] if n < len(starts) else len(lines)
     return start, end
 
 
-def _label_block(lines, label, label_re):
-    """Like _group_block but keyed on a specific label line (e.g. 'MapGroup7:')."""
+def label_block(lines: list[str], label: str,
+                label_re: str) -> tuple[int, int] | None:
+    """Like group_block but keyed on a specific label line (e.g. 'MapGroup7:')."""
     delim = re.compile(label_re)
     starts = [i for i, ln in enumerate(lines) if delim.match(ln)]
     target = next((i for i in starts if lines[i].rstrip(":") == label or lines[i].strip() == f"{label}:"), None)
     if target is None:
-        return None, None
+        return None
     after = [i for i in starts if i > target]
     end = after[0] if after else len(lines)
     return target, end
 
 
-def _last_match_in(lines, start, end, pattern):
+def last_match_in(lines: list[str], start: int, end: int, pattern: str) -> int | None:
     rx = re.compile(pattern)
     found = None
     for i in range(start, end):

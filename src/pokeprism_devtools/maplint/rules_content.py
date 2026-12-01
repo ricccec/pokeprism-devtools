@@ -26,7 +26,7 @@ def blk_size(ctx: LintContext) -> list[Diagnostic]:
     different dimensions than it now declares — the leftovers are dropped, and
     if the *width* is what changed, every row lands shifted.
     """
-    out = []
+    out: list[Diagnostic] = []
     for const, info in sorted(ctx.map_infos.items()):
         mapdef = ctx.map_defs.get(const)
         blk = mapsource.blk_path(ctx.root, info.label)
@@ -73,8 +73,8 @@ def trainer_party(ctx: LintContext) -> list[Diagnostic]:
     the index past the end of the group it lands in and the game reads whatever
     follows as a Pokémon party.
     """
-    out = []
-    for const, info in sorted(ctx.map_infos.items()):
+    out: list[Diagnostic] = []
+    for _, info in sorted(ctx.map_infos.items()):
         path = ctx.rel(info.path)
         for i, line in enumerate(info.path.read_text().split("\n"), start=1):
             m = _TRAINER_RE.match(line)
@@ -106,8 +106,8 @@ def trainer_class(ctx: LintContext) -> list[Diagnostic]:
     is only visible when the battle starts.
     """
     unbacked = trainerparty.unbacked_classes(ctx.root)
-    out = []
-    for const, info in sorted(ctx.map_infos.items()):
+    out: list[Diagnostic] = []
+    for _, info in sorted(ctx.map_infos.items()):
         path = ctx.rel(info.path)
         for i, line in enumerate(info.path.read_text().split("\n"), start=1):
             m = _TRAINER_RE.match(line)
@@ -131,8 +131,7 @@ def wild_region(ctx: LintContext) -> list[Diagnostic]:
     engine consults a table that doesn't contain the map — so the grass is
     simply empty. Nothing errors.
     """
-    regions = ctx.landmark_regions
-    out = []
+    out: list[Diagnostic] = []
     for path in sorted((ctx.root / "data" / "wild").glob("*.asm")):
         region = path.stem.rsplit("_", 1)[0]
         if region == "swarm" or path.stem == "fish":
@@ -166,7 +165,7 @@ def wild_rate(ctx: LintContext) -> list[Diagnostic]:
     meant `3 percent` and you get 3/255 = 1.2% instead of 2.7% — encounters that
     are silently less than half as frequent as the number reads.
     """
-    out = []
+    out: list[Diagnostic] = []
     for path in sorted((ctx.root / "data" / "wild").glob("*.asm")):
         if path.stem == "fish":
             continue
@@ -206,7 +205,7 @@ def trainer_orphan(ctx: LintContext) -> list[Diagnostic]:
     the engine naming a party-ordinal const directly. Miss the last two and you
     would call Bugsy dead.
     """
-    out = []
+    out: list[Diagnostic] = []
     for label, party in trainercite.orphans(ctx.root, ctx.trainer_citations):
         group = ctx.trainer_groups_by_label.get(label)
         if group is None:

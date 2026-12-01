@@ -48,7 +48,7 @@ def check(label: str, cond: bool, detail: str = "") -> None:
 #: The fixture is a module so a suite outside this repo can build the same
 #: tree; the finding counts below are counts *of it*, so the two cannot
 #: disagree without one of them failing.
-from prism_fixture import _CROWD, _fixture, _text_engine  # noqa: E402,F401
+from prism_fixture import _fixture  # noqa: E402
 
 
 

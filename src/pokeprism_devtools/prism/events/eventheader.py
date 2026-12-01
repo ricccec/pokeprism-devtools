@@ -35,6 +35,7 @@ from __future__ import annotations
 
 import re
 from dataclasses import dataclass
+from enum import Enum
 from pathlib import Path
 
 from pret_toolkit.shared.edits import Edit
@@ -45,7 +46,7 @@ from pret_toolkit.asmedit.macroline import read_macro_line
 from .eventmodel import (LIST_MACROS, LIST_ORDER, PROPS, Entry, EventList,
                          Handle, ListKind, Prop, Trainer, UnparseableHeader,
                          as_int, format_entry, markers, script_block,
-                         trainer_of, _INDENT, _split_args)
+                         split_args, trainer_of)
 
 __all__ = ["LIST_MACROS", "LIST_ORDER", "PROPS", "Entry", "EventHeader",
            "EventList", "Handle", "ListKind", "Prop", "Trainer",
@@ -298,7 +299,7 @@ def _parse_list(path: Path, lines: list[str], i: int, kind: ListKind) -> tuple[E
     j = count_lineno + 1
     while j < len(lines):
         entry = _entry_at(lines, j, legal)
-        if entry is _SKIP:
+        if entry is _Skip.LINE:
             j += 1                     # a blank or a comment inside the list
             continue
         if entry is None:
@@ -310,16 +311,17 @@ def _parse_list(path: Path, lines: list[str], i: int, kind: ListKind) -> tuple[E
                      entries=entries), j
 
 
-_SKIP = object()          # a blank/comment line inside a list — skip, don't end it
+class _Skip(Enum):
+    LINE = "line"         # a blank/comment line inside a list — skip, don't end it
 
 
-def _entry_at(lines: list[str], j: int, legal: tuple[str, ...]) -> Entry | None | object:
-    """The entry at line ``j``, ``_SKIP`` for a blank/comment, or None if this
+def _entry_at(lines: list[str], j: int, legal: tuple[str, ...]) -> Entry | _Skip | None:
+    """The entry at line ``j``, ``_Skip.LINE`` for a blank/comment, or None if this
     line ends the list. A ``.Label`` ends it: the next list has begun."""
     line = lines[j]
     s = line.strip()
     if not s or s.startswith(";"):
-        return _SKIP
+        return _Skip.LINE
     if s.startswith("."):
         return None
     read = read_macro_line(line)
@@ -348,7 +350,7 @@ def _next_count(path: Path, lines: list[str], i: int, kind: ListKind) -> tuple[i
                 f"{path}:{j + 1}: expected the {kind.value} count (db N), "
                 f"got: {line.strip()!r}"
             )
-        args = _split_args(m.group("args"))
+        args = split_args(m.group("args"))
         if len(args) != 1:
             continue                      # the `db 0, 0` filler word, not a count
         n = as_int(args[0])

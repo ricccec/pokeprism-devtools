@@ -174,7 +174,7 @@ def test_consolidate_core() -> None:
 def test_freespace_real_map() -> None:
     print("\npacking.FreeSpace (real .map)")
     try:
-        root = paths.find_repo_root()
+        paths.find_repo_root()
         mp = MapFile.parse(paths.find_built_map())
     except (paths.RepoNotFound, FileNotFoundError) as e:
         skip("free-space from real .map", str(e))
@@ -531,7 +531,7 @@ def test_manual_placement_fit(tmp: Path) -> None:
     resolve_manual is the only thing standing between a bad bank and a confusing
     rgblink failure much later."""
     print("\nmanual placement: the bank is checked, and reserved")
-    root = _fixture_repo(tmp, "fit")
+    _fixture_repo(tmp, "fit")
     spec = _spec_for_fixture()
     spec.script_into = "Map Scripts 1"
 

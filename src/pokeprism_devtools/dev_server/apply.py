@@ -14,6 +14,7 @@ from __future__ import annotations
 
 import json
 from pathlib import Path
+from typing import Any
 
 from pokeprism_devtools.prism.battles import party as party_mod, species
 
@@ -25,7 +26,7 @@ from pret_toolkit.shared.overworld import rebuild
 from .pockets import POCKETS
 
 
-def load_state(path: Path, presets_dir: Path) -> dict:
+def load_state(path: Path, presets_dir: Path) -> dict[str, Any]:
     """Load `state.json`, falling back to `presets/default.json`, then to {}.
 
     An empty dict means "leave the template unchanged" — that's the
@@ -40,7 +41,7 @@ def load_state(path: Path, presets_dir: Path) -> dict:
     return {}
 
 
-def looks_like_real_save(sav: savefile.SaveFile, inv: dict) -> bool:
+def looks_like_real_save(sav: savefile.SaveFile, inv: dict[str, Any]) -> bool:
     """Cheap sanity check that the template has the game's validity bytes."""
     v1 = sav.data[inv["framing"]["sValidCheck1"]["sav_offset"]]
     v2 = sav.data[inv["framing"]["sValidCheck2"]["sav_offset"]]
@@ -49,8 +50,8 @@ def looks_like_real_save(sav: savefile.SaveFile, inv: dict) -> bool:
 
 def apply_state(
     sav: savefile.SaveFile,
-    state: dict,
-    inv: dict,
+    state: dict[str, Any],
+    inv: dict[str, Any],
     *,
     rom_path: Path,
     syms: symfile.SymFile,
@@ -469,7 +470,7 @@ def _decode_name(b: bytes) -> str:
     return "".join(out)
 
 
-def recompute_checksums(sav: savefile.SaveFile, inv: dict) -> None:
+def recompute_checksums(sav: savefile.SaveFile, inv: dict[str, Any]) -> None:
     """Recompute `sChecksum` (over sGameData) and `sExtraChecksum` (over
     sExtraData) and write them back. After this the .sav is consistent and
     `TryLoadSaveFile` will accept it without falling back to the backup.

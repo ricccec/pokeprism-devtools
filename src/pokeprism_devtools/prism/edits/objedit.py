@@ -40,7 +40,7 @@ from ..maps import mapsource
 from ..sprites import spritesets
 from pret_toolkit.shared.edits import Edit
 from pret_toolkit.asmedit.editvocab import Change, EditError, palette_of, repainted, same, spliced
-from ..maps.scaffold import INDENT, Object, ScaffoldError, allocate_flag, require
+from ..maps.scaffold import Object, ScaffoldError, allocate_flag, require
 
 #: Where a `person_event`'s arguments live. The flag is deliberately absent: it is
 #: the *last* argument in every one of the macro's tail shapes, which is what makes

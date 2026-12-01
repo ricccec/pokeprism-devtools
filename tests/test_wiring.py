@@ -205,7 +205,6 @@ def test_connect(root: Path) -> None:
           == lines.index(next(l for l in lines if "TownA" in l)) + 1)
 
     print("\nre-wiring is idempotent, and re-wiring differently replaces")
-    before = (root / "maps/second_map_headers.asm").read_text()
     edit, _ = C.connect(root, "TOWN_A", "north", "ROUTE_B", 3)
     check("the same geometry again is a no-op", not edit.changed, edit.detail)
 
@@ -819,7 +818,6 @@ def test_editing(root: Path, before: Counter) -> None:
     *does* change something changes only that.
     """
     print("\nediting what is already there")
-    K = eh.ListKind
 
     # -- one file, one edit ---------------------------------------------------- #
     # An object and the words it says live in the same maps/*.asm, and an Edit

@@ -32,8 +32,7 @@ from pathlib import Path
 from pret_toolkit.shared.edits import Edit, apply_edits
 from ..prism.maps.mapspec import INTO, MapSpec
 from .asmblocks import (
-    WiringError, _append_into_section, _group_block, _label_block,
-    _last_match_in, _place, _section_exists,
+    WiringError, group_block, label_block, last_match_in, place, section_exists,
 )
 from .linkscript import pin_sections, unpin_sections
 
@@ -58,11 +57,12 @@ def wire_dimensions(root: Path, spec: MapSpec) -> Edit:
     if any(re.match(rf"^\s*mapgroup\s+{re.escape(spec.const)}\s*,", ln) for ln in lines):
         return Edit(rel, False, f"mapgroup {spec.const} already present")
 
-    start, end = _group_block(lines, spec.group, r"^\s*newgroup\b")
-    if start is None:
+    block = group_block(lines, spec.group, r"^\s*newgroup\b")
+    if block is None:
         raise WiringError(f"{rel}: group {spec.group} (newgroup) not found")
+    start, end = block
 
-    insert_at = _last_match_in(lines, start, end, r"^\s*mapgroup\b")
+    insert_at = last_match_in(lines, start, end, r"^\s*mapgroup\b")
     if insert_at is None:
         insert_at = start  # empty group: right after the `newgroup` line
     new_line = f"\tmapgroup {spec.const}, {spec.height}, {spec.width}"
@@ -85,11 +85,12 @@ def wire_primary_header(root: Path, spec: MapSpec) -> Edit:
     if any(re.match(rf"^\s*map_header\s+{re.escape(spec.label)}\s*,", ln) for ln in lines):
         return Edit(rel, False, f"map_header {spec.label} already present")
 
-    start, end = _label_block(lines, f"MapGroup{spec.group}", r"^MapGroup\d+:")
-    if start is None:
+    block = label_block(lines, f"MapGroup{spec.group}", r"^MapGroup\d+:")
+    if block is None:
         raise WiringError(f"{rel}: MapGroup{spec.group}: not found")
+    start, end = block
 
-    insert_at = _last_match_in(lines, start, end, r"^\s*map_header\b")
+    insert_at = last_match_in(lines, start, end, r"^\s*map_header\b")
     if insert_at is None:
         insert_at = start
     fields = ", ".join([
@@ -119,7 +120,7 @@ def wire_secondary_header(root: Path, spec: MapSpec) -> Edit:
         f"\tmap_header_2 {spec.label}, {spec.const}, {spec.border_block}, {spec.conn_flags}",
         *(f"\tconnection {c}" for c in spec.connections),
     ]
-    return _place(rel, text, spec.placement("secondary"), entry)
+    return place(rel, text, spec.placement("secondary"), entry)
 
 
 # --------------------------------------------------------------------------- #
@@ -138,7 +139,7 @@ def wire_blockdata(root: Path, spec: MapSpec) -> Edit:
         f"{spec.label}_BlockData:",
         f'\tINCBIN "{spec.blk_lz}"',
     ]
-    return _place(rel, text, spec.placement("blockdata"), entry)
+    return place(rel, text, spec.placement("blockdata"), entry)
 
 
 # --------------------------------------------------------------------------- #
@@ -156,8 +157,8 @@ def wire_script(root: Path, spec: MapSpec) -> Edit:
         return Edit(rel, False, f"{include} already present")
 
     placement = spec.placement("script")
-    if placement.mode == INTO or _section_exists(original, placement.section):
-        return _place(rel, original, placement, [include], barrier=SCRIPTS_GUARD)
+    if placement.mode == INTO or section_exists(original, placement.section):
+        return place(rel, original, placement, [include], barrier=SCRIPTS_GUARD)
 
     guard = next((i for i, ln in enumerate(lines) if SCRIPTS_GUARD in ln), None)
     block = [

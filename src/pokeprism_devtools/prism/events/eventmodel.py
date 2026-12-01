@@ -15,11 +15,14 @@ from __future__ import annotations
 import re
 from dataclasses import dataclass, field
 from enum import Enum
-from typing import NamedTuple
+from typing import TYPE_CHECKING, NamedTuple
 
 from pret_toolkit.shared import coords
 from pret_toolkit.shared.constants import as_int as _as_int
 from pret_toolkit.shared.coords import Tile
+
+if TYPE_CHECKING:
+    from .eventheader import EventHeader
 
 #: The repo's dominant style for an entry line: a tab, the macro, `, ` between args.
 _INDENT = "\t"
@@ -246,7 +249,7 @@ class EventList:
     kind: ListKind
     count_lineno: int              # 0-based index of the `db N` line
     declared_count: int            # the N actually written in the source
-    entries: list[Entry] = field(default_factory=list)
+    entries: list[Entry] = field(default_factory=list[Entry])
 
     @property
     def undeclared(self) -> list[Entry]:
@@ -274,7 +277,7 @@ _ITEM_TYPES = ("PERSONTYPE_ITEMBALL", "PERSONTYPE_TMHMBALL", "PERSONTYPE_FRUITTR
 _TRAINER_TYPES = ("PERSONTYPE_TRAINER", "PERSONTYPE_GENERICTRAINER")
 
 
-def markers(header) -> dict[Tile, str]:
+def markers(header: EventHeader) -> dict[Tile, str]:
     """Everything placed on a map, by the coordinate tile it stands on.
 
     Takes an :class:`~.eventheader.EventHeader` and speaks the seam's glyph
@@ -339,7 +342,7 @@ class Trainer:
 _TRAINER_RE = re.compile(r"^\s*trainer\s+(\w+)\s*,\s*(\w+)\s*,\s*(\w+)\s*,")
 
 
-def script_block(header, label: str | None) -> list[str]:
+def script_block(header: EventHeader, label: str | None) -> list[str]:
     """The lines of the script block `label` names, if this map defines it.
 
     From the header's own copy of the file — a walk over data already handed
@@ -363,7 +366,7 @@ def script_block(header, label: str | None) -> list[str]:
     return lines[start:end]
 
 
-def trainer_of(header, entry: Entry) -> Trainer | None:
+def trainer_of(header: EventHeader, entry: Entry) -> Trainer | None:
     """The :class:`Trainer` behind this entry, or None if its block declares
     none.
 
@@ -390,5 +393,5 @@ def format_entry(macro: str, args: list[str]) -> str:
 as_int = _as_int
 
 
-def _split_args(rest: str) -> list[str]:
+def split_args(rest: str) -> list[str]:
     return [a.strip() for a in rest.split(",")]

@@ -20,6 +20,7 @@ from __future__ import annotations
 import datetime as dt
 from dataclasses import dataclass
 from pathlib import Path
+from typing import Any
 
 from pokeprism_devtools.prism.save import savefile
 from pret_toolkit.shared import symfile
@@ -28,7 +29,10 @@ from . import apply
 # The emulator is neutral — a SameBoy process, no map dialect — so it lives in
 # shared/, where a family adapter can import it without pulling prism in through
 # here. Re-exported so `devplay.Emulator` still reads the same to prism.
-from pret_toolkit.shared.emulator import Emulator, LaunchReport  # noqa: F401
+from pret_toolkit.shared.emulator import Emulator, LaunchReport
+
+__all__ = ["Emulator", "LaunchReport", "Layout", "PatchReport",
+           "PlaytestError", "patch_save"]
 
 
 class PlaytestError(RuntimeError):
@@ -70,8 +74,8 @@ def patch_save(
     rom_path: Path,
     *,
     sym_path: Path,
-    inv: dict,
-    state: dict,
+    inv: dict[str, Any],
+    state: dict[str, Any],
     backups_dir: Path,
     keep_people: bool = False,
     template: Path | None = None,

@@ -31,13 +31,18 @@ from __future__ import annotations
 import argparse
 import json
 import sys
+from collections.abc import Callable
 from pathlib import Path
+from typing import TYPE_CHECKING
 
 from crystal_studio_api import Diagnostic, Severity
 from pret_toolkit.shared.devtools import make_devtools_dir
 from ..prism import claim
 from pret_toolkit.shared.paths import RepoNotFound, find_repo_root
 from crystal_studio_api.suppressions import apply_suppressions
+
+if TYPE_CHECKING:
+    from .context import LintContext
 
 BASELINE = ".devtools/maplint-baseline.json"
 
@@ -46,7 +51,7 @@ _RESET = "\033[0m"
 _DIM = "\033[2m"
 
 
-def all_rules() -> tuple:
+def all_rules() -> tuple[Callable[[LintContext], list[Diagnostic]], ...]:
     """Every prism rule, gathered on demand.
 
     Imported here rather than at module top because the rules reach all of
@@ -68,7 +73,7 @@ def all_rules() -> tuple:
             *rules_trainers.ALL)
 
 
-def run(ctx, *, only: str | None = None) -> list[Diagnostic]:
+def run(ctx: LintContext, *, only: str | None = None) -> list[Diagnostic]:
     """Run every rule and return the findings, suppressions applied."""
     found: list[Diagnostic] = []
     for rule in all_rules():
@@ -115,7 +120,9 @@ def _report(diagnostics: list[Diagnostic], *, color: bool) -> None:
 
 
 def main(argv: list[str] | None = None) -> int:
-    p = argparse.ArgumentParser(prog="prism-maplint", description=__doc__.split("\n")[0])
+    p = argparse.ArgumentParser(
+        prog="prism-maplint",
+        description="prism-maplint — a cross-file validator for the things rgbasm can't catch.")
     p.add_argument("map", nargs="?", help="only report findings about this map (label or CONST)")
     p.add_argument("--root", type=Path, help="pokeprism repo root (default: search upward)")
     p.add_argument("--json", action="store_true", help="emit findings as JSON")

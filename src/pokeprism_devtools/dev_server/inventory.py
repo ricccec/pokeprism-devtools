@@ -11,8 +11,10 @@ from __future__ import annotations
 import datetime as dt
 import json
 import re
+from collections.abc import Callable
 from dataclasses import asdict
 from pathlib import Path
+from typing import Any
 
 from pokeprism_devtools.prism.battles import species
 
@@ -96,7 +98,7 @@ def needs_rebuild(inventory_path: Path, sym_path: Path) -> bool:
     return inventory_path.stat().st_mtime < sym_path.stat().st_mtime
 
 
-def build(root: Path, sym_path: Path) -> dict:
+def build(root: Path, sym_path: Path) -> dict[str, Any]:
     """Parse the .sym + constants files and return the inventory dict."""
     syms = symfile.SymFile.load(sym_path)
     map_defs = maps.parse_maps(root / "constants" / "map_dimension_constants.asm")
@@ -265,8 +267,8 @@ def load_or_build(
     inventory_path: Path,
     *,
     force: bool = False,
-    log=print,
-) -> dict:
+    log: Callable[[str], None] = print,
+) -> dict[str, Any]:
     """Return inventory dict, rebuilding the JSON file if stale or forced."""
     if force or needs_rebuild(inventory_path, sym_path):
         log(f"Building inventory from {sym_path.name}...")
