@@ -1,17 +1,17 @@
 """Prism's two map-to-map actions: connecting a neighbour, warping to one.
 
-These lived beside the base class in `crystal_studio/hacks/vanilla/actions.py` until the family
+These lived beside the base class in `crystal_studio_hacks/vanilla/actions.py` until the family
 needed to write. They read as neutral — every gen-2 tree has connections and
 warps — but they are not: both go through `prism/maps/connections` and
 `prism/maps/warps`, and both of those parse prism's secondary map headers. Sitting
-in the base module they meant that `hacks/vanilla/write.py` importing `Action`
+in the base module they meant that `crystal_studio_hacks/vanilla/write.py` importing `Action`
 imported prism, which is the dependency the seam exists to prevent.
 
 So they moved here, where the modules they call already live, and the base is
 left with nothing under it. The rule the move states: **adapters import the
 base; the base imports no adapter.**
 
-Their mirrors on the family side exist now — `hacks/vanilla/mapactions.py`, kept
+Their mirrors on the family side exist now — `crystal_studio_hacks/vanilla/mapactions.py`, kept
 out of that adapter's `content.py` for the same reason these are kept out of the
 base — and the move is what let them: the family's `FamilyConnect` writes the
 modern four-argument `connection` macro into the shared `attributes.asm`, which

@@ -128,7 +128,7 @@ class ResizeMap(Action):
     Reached by its own binding, not by pointing at a row: a map's shape is not a
     thing you select on the grid, it is the grid.
 
-    The family's copy is `hacks/vanilla/resize.py`, and the two are deliberate
+    The family's copy is `crystal_studio_hacks/vanilla/resize.py`, and the two are deliberate
     near-duplicates. They shared one class in `studio/` until prism importing it
     made prism depend on the IDE; the form is four fields and one call, and the
     plan's rule for adapters holds here — never compare across them.
@@ -137,7 +137,7 @@ class ResizeMap(Action):
     title = "Resize the map"
     #: Which tree's answers the geometry runs against. A class attribute and not
     #: an argument, because a form is built as `action(map_const, **values)` and
-    #: there is no third seat — the same reason `hacks/vanilla/actions.py`
+    #: there is no third seat — the same reason `crystal_studio_hacks/vanilla/actions.py`
     #: stamps its dialect forks rather than passing them. Prism has exactly one,
     #: so it is stamped here rather than by a factory.
     dialect = DIALECT

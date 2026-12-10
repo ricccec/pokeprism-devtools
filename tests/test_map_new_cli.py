@@ -9,7 +9,7 @@ Hermetic — a temp fixture repo and a fake `questionary`, no ROM/build.
 pins what the wizard asks, in what order, or what it refuses.
 
 `tests/test_map_new.py` does not cover this: it tests `asmedit/mapnew.py` and
-`hacks/vanilla/newmap.py`, one underscore away and unrelated code.
+`crystal_studio_hacks/vanilla/newmap.py`, one underscore away and unrelated code.
 
 **The order of the questions is part of the golden.** A wizard is a sequence,
 and a refactor that reorders it changes what the user is asked and when — so
