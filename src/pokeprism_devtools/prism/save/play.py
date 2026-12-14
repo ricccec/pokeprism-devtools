@@ -127,14 +127,16 @@ class Player:
         #: Held across boots, so booting again replaces the window you are
         #: already looking at instead of opening a second one behind it.
         self._emulator = devplay.Emulator()
+        self._quiet_filter: make.QuietBuildFilter = make.QuietBuildFilter()
 
     def targets(self) -> tuple[str, ...]:
         """Prism's build targets, the default (`prism`, the debug build) first."""
         return tuple(TARGETS)
 
     def keeps(self, line: str) -> bool:
-        """Whether a quiet build still shows this line — the shared grep."""
-        return make.is_build_problem(line)
+        """Whether a quiet build still shows this line — the shared filter, which
+        remembers the last diagnostic so a detail line follows its header."""
+        return self._quiet_filter.keeps(line)
 
     def build(self, log: Callable[[str], None], *,
               target: str | None = None, jobs: int | None = None,

@@ -7,10 +7,6 @@ detail of every warning. The player must remember whether the last header was an
 error, so a detail line follows its header: an error's pair is kept, a warning's
 is dropped.
 
-Each check that pins this is an expected gap while the player is stateless: it
-prints XFAIL and leaves the exit code alone, and prints XPASS and fails the file
-once the player holds the filter, so the marker cannot outlive the fix.
-
     ./.venv/bin/python tests/test_prism_quiet_build.py
 """
 
@@ -27,7 +23,6 @@ from pokeprism_devtools.prism.save import play  # noqa: E402  # pyright: ignore[
 from pret_toolkit.shared import make as make_mod  # noqa: E402
 
 _failures = 0
-_gap_counts: dict[str, int] = {"known": 0, "closed": 0}
 
 _WARNING_PAIR = [
     "warning: main.asm(1) -> includes.asm(1) -> version.asm(4): [-Wobsolete]",
@@ -48,16 +43,6 @@ def check(label: str, cond: bool, detail: str = "") -> None:
         _failures += 1
 
 
-def expected_gap(label: str, invariant_holds: bool, detail: str = "") -> None:
-    """Assert an invariant we want but do not yet meet: an expected failure by hand."""
-    if invariant_holds:
-        _gap_counts["closed"] += 1
-        check(f"{label} — XPASS, promote this to check()", False, detail)
-    else:
-        _gap_counts["known"] += 1
-        print(f"  [XFAIL] {label}{f' — {detail}' if detail else ''}")
-
-
 def _fresh_player() -> Plays:
     player: Plays = play.Player(_NO_TREE)
     return player
@@ -72,7 +57,7 @@ def test_a_quiet_build_drops_a_warning_with_its_detail() -> None:
     run: list[str] = _WARNING_PAIR + _ERROR_PAIR + _WARNING_PAIR
     player: Plays = _fresh_player()
     kept: list[str] = _kept_in_order(player, run)
-    expected_gap("only the error pair of a warning, error, warning run is kept",
+    check("only the error pair of a warning, error, warning run is kept",
                  kept == _ERROR_PAIR, f"kept {kept}")
 
 
@@ -80,7 +65,7 @@ def test_a_warning_pair_alone_keeps_nothing() -> None:
     print("\na warning pair alone shows nothing on a quiet build")
     player: Plays = _fresh_player()
     kept: list[str] = _kept_in_order(player, _WARNING_PAIR)
-    expected_gap("a warning pair alone keeps nothing, detail line included",
+    check("a warning pair alone keeps nothing, detail line included",
                  kept == [], f"kept {kept}")
 
 
@@ -107,7 +92,7 @@ def test_a_build_streams_only_the_error_pair_to_the_screen() -> None:
         player.build(log, jobs=1, target=_BUILD_TARGET)
     finally:
         make_mod.run_make = original
-    expected_gap("a build's warning pair never reaches the screen",
+    check("a build's warning pair never reaches the screen",
                  kept == _ERROR_PAIR, f"kept {kept}")
 
 
@@ -117,7 +102,6 @@ def main() -> int:
     test_a_build_streams_only_the_error_pair_to_the_screen()
 
     print()
-    print(f"{_gap_counts['known']} expected failure(s), {_gap_counts['closed']} closed")
     if _failures:
         print(f"{_failures} check(s) FAILED")
         return 1
