@@ -17,7 +17,7 @@ from pathlib import Path
 from typing import Any
 
 from pokeprism_devtools.prism.battles import species
-
+from pokeprism_devtools.dev_server.event_flag_ids import list_event_flags  # pyright: ignore[reportMissingTypeStubs]
 from pokeprism_devtools.prism.maps import maps
 
 from pokeprism_devtools.prism.save import savefile
@@ -26,7 +26,7 @@ from pret_toolkit.shared import constants, symfile
 
 # Bump when the inventory layout changes (new fields, new offsets); cached
 # inventory.json files with a different schema are rebuilt regardless of mtime.
-INVENTORY_SCHEMA = 4
+INVENTORY_SCHEMA = 5
 
 # WRAM symbols whose values the prism-dev tool will write. Resolved to
 # .sav file offsets in the inventory. Group them by save block so we can
@@ -128,7 +128,7 @@ def build(root: Path, sym_path: Path) -> dict[str, Any]:
         m for m in _enum("constants/move_constants.asm")
         if not m["name"].startswith("ANIM_")
     ]
-    flags = _enum("constants/event_flags.asm")
+    flags = list_event_flags(root)
 
     blocks = _resolve_blocks(syms)
     engine_flags = _parse_engine_flags(root / "constants" / "engine_flags.asm")

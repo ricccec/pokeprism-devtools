@@ -59,7 +59,7 @@ def flag_unused(ctx: LintContext) -> list[Diagnostic]:
     """
     out = []
     for flag in ctx.flags.flags:
-        if ctx.flag_refs.is_referenced(flag.name):
+        if ctx.flags.is_temporary(flag.name) or ctx.flag_refs.is_referenced(flag.name):
             continue
         out.append(Diagnostic(
             "flag-unused", Severity.INFO, "constants/event_flags.asm", flag.lineno + 1,

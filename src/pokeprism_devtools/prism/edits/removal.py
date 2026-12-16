@@ -135,17 +135,16 @@ def remove(root: Path, map_const: str, *, label: str | None = None,
     freed = None
     if ctx.flag and ctx.flag_private:
         flags = eventflags.load(root)
-        if ctx.flag in flags.by_name:
+        if flags.is_temporary(ctx.flag):
+            warnings.append(f"{ctx.flag} is a temporary flag — left allocated.")
+        elif ctx.flag in flags.by_name:
             slot = flags.free(ctx.flag)
             edits.append(flags.to_edit(
                 root, f"{ctx.flag} -> const skip (slot {slot.value})"))
             freed = ctx.flag
         else:
-            # An object can name a flag that was never allocated — `EVENT_0` is
-            # spelled like one and isn't one. There is no slot to give back, and
-            # the deletion is not the moment to argue about it.
-            warnings.append(f"{ctx.flag} is not allocated in constants/event_flags.asm, "
-                            f"so there is no slot to give back — left alone.")
+            # An object can name a flag that was never allocated.
+            warnings.append(f"{ctx.flag} is not allocated, so there is no slot to give back.")
     elif ctx.flag:
         warnings.append(f"{ctx.flag} still gates something else — left allocated.")
 

@@ -12,9 +12,9 @@ the new name, which keeps every other flag's value fixed and is save-compatible.
 Appending at the end also works but wastes the reserve, so :func:`allocate` uses
 a skip slot when one exists and only falls back to appending when they run out.
 
-The counter this file starts from is not hardcoded: ``constants.asm`` does
-``const_def`` + ``const EVENT_0`` before INCLUDEing it, so it starts at 1
-(EVENT_1 == 1). :func:`load` reads that offset back out of the parent.
+The counter this file starts from is not hardcoded: ``EVENT_0`` may be declared
+in ``constants.asm`` before the INCLUDE or as the file's first ``const``, and
+:func:`load` reads the offset back out of the parent.
 """
 
 from __future__ import annotations
@@ -35,6 +35,9 @@ _INCLUDE_RE = re.compile(r'^\s*INCLUDE\s+"([^"]+)"')
 _NUM_EVENTS_RE = re.compile(r"^\s*NUM_EVENTS\s+EQU\s+const_value")
 
 _SKIP = "skip"
+#: `ResetMapBufferEventFlags` (home/flag.asm) zeroes the first byte of
+#: `wEventFlags` on every map change, so these bits can't hold permanent state.
+_TEMPORARY_FLAG_COUNT = 8
 _INDENT = "\t"
 
 
@@ -75,6 +78,11 @@ class EventFlags:
     @property
     def free_slots(self) -> int:
         return len(self.skips)
+
+    def is_temporary(self, name: str) -> bool:
+        value = self.by_name.get(name)
+        return (value is not None and value < _TEMPORARY_FLAG_COUNT
+                and name == f"EVENT_{value}")
 
     def has(self, name: str) -> bool:
         return any(f.name == name for f in self.flags)
@@ -120,6 +128,8 @@ class EventFlags:
         isn't allocated raises rather than silently doing nothing — a caller
         that thinks it owns a flag it doesn't is a caller with a bug.
         """
+        if self.is_temporary(name):
+            raise FlagError(f"{name} is a temporary flag; its slot is not reusable")
         flag = next((f for f in self.flags if f.name == name), None)
         if flag is None:
             raise FlagError(f"{name} is not an allocated flag in {_REL}")
