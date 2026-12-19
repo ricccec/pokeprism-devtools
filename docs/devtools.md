@@ -23,7 +23,7 @@ Prism-specific is here, which is how `prism-*` stays an honest prefix.
 
 Python 3.10+ is required. `pip install` pulls the rest: `questionary` (the
 `prism-dev` TUI) and `Pillow` (map rendering) from PyPI, plus `pret-toolkit`
-and `crystal-studio-api`, which are the library these tools read trees
+and `crystal-studio-sdk`, which are the library these tools read trees
 with and the seam the map studio mounts Prism through. The recommended install
 is `pipx`, which puts every command on `$PATH`:
 

@@ -11,7 +11,7 @@ license = "MIT"
 license-files = ["LICENSE"]
 authors = [{name = "ricccec", email = "65662894+ricccec@users.noreply.github.com"}]
 requires-python = ">=3.11"
-dependencies = ["pret-toolkit", "crystal-studio-api", "questionary", "Pillow"]
+dependencies = ["pret-toolkit", "crystal-studio-sdk", "questionary", "Pillow"]
 
 [project.optional-dependencies]
 checks = ["pyflakes"]
@@ -30,7 +30,7 @@ prism-maplint   = "pokeprism_devtools.maplint:main"
 # The mount discovers plugins through this group. The name is the
 # seam's published ABI: every distribution that registers one has to
 # spell it identically, and it is spelled once in code, in
-# `crystal_studio_api/mount._GROUP`. Editing this needs a reinstall to take
+# `crystal_studio_sdk/contract/mount._GROUP`. Editing this needs a reinstall to take
 # effect — entry points live in the dist metadata, not the source.
 [project.entry-points."crystal_studio.plugins"]
 prism = "pokeprism_devtools.prism.claim"

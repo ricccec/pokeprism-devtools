@@ -10,7 +10,7 @@ from __future__ import annotations
 
 from ..prism.sprites import spritepack
 from .context import LintContext
-from crystal_studio_api import Diagnostic, Severity
+from crystal_studio_sdk.contract import Diagnostic, Severity
 
 
 def _map_sprite_list(ctx: LintContext, const: str) -> list[str] | None:

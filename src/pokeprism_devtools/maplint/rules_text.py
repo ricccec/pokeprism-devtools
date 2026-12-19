@@ -18,7 +18,7 @@ from __future__ import annotations
 from ..prism.dialogue import charmap, dialogue, textbox
 from pret_toolkit.shared import textfit
 from .context import LintContext
-from crystal_studio_api import Diagnostic, Severity
+from crystal_studio_sdk.contract import Diagnostic, Severity
 
 
 def text_width(ctx: LintContext) -> list[Diagnostic]:

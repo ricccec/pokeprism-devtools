@@ -15,7 +15,7 @@ from collections import Counter, defaultdict
 
 from ..prism.battles import trainerstats
 from .context import LintContext
-from crystal_studio_api import Diagnostic, Severity
+from crystal_studio_sdk.contract import Diagnostic, Severity
 
 
 def trainer_sprite_drift(ctx: LintContext) -> list[Diagnostic]:

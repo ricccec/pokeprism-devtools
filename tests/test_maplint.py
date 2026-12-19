@@ -32,7 +32,7 @@ PRISM = paths.find_checkout("pokeprism")
 
 from pokeprism_devtools import maplint  # noqa: E402
 from pokeprism_devtools.maplint.context import LintContext  # noqa: E402
-from crystal_studio_api import Severity  # noqa: E402
+from crystal_studio_sdk.contract import Severity  # noqa: E402
 
 _failures = 0
 

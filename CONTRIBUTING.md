@@ -14,7 +14,7 @@ git clone https://github.com/ricccec/pokeprism-devtools
 cd pokeprism-devtools
 python3 -m venv .venv && . .venv/bin/activate
 pip install git+https://github.com/ricccec/pret-toolkit \
-            git+https://github.com/ricccec/crystal-studio-api \
+            git+https://github.com/ricccec/crystal-studio-sdk \
             git+https://github.com/ricccec/crystal-studio \
             -e '.[checks]'
 ```
@@ -26,7 +26,7 @@ pip install git+https://github.com/ricccec/pret-toolkit \
 
 The import name is `pokeprism_devtools`: the adapter and Prism's data model are
 in `pokeprism_devtools.prism`, and each command has its own package beside it.
-It imports `pret_toolkit` and `crystal_studio_api`. It does **not** import
+It imports `pret_toolkit` and `crystal_studio_sdk.contract`. It does **not** import
 `crystal_studio`: an adapter never reaches up into the IDE, which is the whole
 point of the plugin seam.
 

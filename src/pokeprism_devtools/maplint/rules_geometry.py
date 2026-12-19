@@ -13,7 +13,7 @@ from __future__ import annotations
 import re
 
 from .context import OPPOSITE, LintContext
-from crystal_studio_api import Diagnostic, Severity
+from crystal_studio_sdk.contract import Diagnostic, Severity
 
 _SECOND_HEADERS = "maps/second_map_headers.asm"
 _MAP_DIMENSIONS = "constants/map_dimension_constants.asm"

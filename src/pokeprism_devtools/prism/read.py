@@ -1,7 +1,7 @@
 """Prism's read adapter: its maps, poured into the seam's records.
 
-The contract declares the vocabulary — it owns :class:`crystal_studio_api.Npc`,
-:class:`crystal_studio_api.Warp`, :class:`crystal_studio_api.Roof` and the rest — and this
+The contract declares the vocabulary — it owns :class:`crystal_studio_sdk.contract.Npc`,
+:class:`crystal_studio_sdk.contract.Warp`, :class:`crystal_studio_sdk.contract.Roof` and the rest — and this
 module fills it in from prism's grammar. The import runs adapter → contract and
 never the other way: a record the contract declares is a record every adapter can
 fill without anything above the seam learning one adapter's macros.
@@ -31,7 +31,7 @@ from functools import cached_property
 from pathlib import Path
 from typing import TYPE_CHECKING
 
-import crystal_studio_api as contract
+import crystal_studio_sdk.contract as contract
 from .maps import blocksrc
 from .dialogue import dialogue
 from .events import eventheader as eh

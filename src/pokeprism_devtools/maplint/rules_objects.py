@@ -13,7 +13,7 @@ import re
 
 from ..prism.events.eventheader import LIST_ORDER, ListKind
 from .context import LintContext
-from crystal_studio_api import Diagnostic, Severity
+from crystal_studio_sdk.contract import Diagnostic, Severity
 
 _LIST_NAMES = {
     ListKind.WARPS: "warps",

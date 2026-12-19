@@ -25,7 +25,7 @@ from ..prism.sprites import spritesets
 from ..prism.maps.maps import MapDef
 
 if TYPE_CHECKING:
-    from crystal_studio_api import Diagnostic
+    from crystal_studio_sdk.contract import Diagnostic
 
 _SECOND_HEADERS = "maps/second_map_headers.asm"
 _PRIMARY_HEADERS = "maps/map_headers.asm"

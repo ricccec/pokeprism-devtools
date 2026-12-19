@@ -39,7 +39,7 @@ from pret_toolkit.shared.edits import apply_edits  # noqa: E402
 from pokeprism_devtools.prism.edits import objedit as O  # noqa: E402
 from pokeprism_devtools.prism.maps import connections as C
 from pret_toolkit.asmedit import mapresize as MR  # noqa: E402
-from crystal_studio_api import ActionError  # noqa: E402
+from crystal_studio_sdk.contract import ActionError  # noqa: E402
 from pokeprism_devtools.prism.maps.resize import DIALECT as PRISM_RESIZE  # noqa: E402
 from pokeprism_devtools.prism.edits import removal as R  # noqa: E402
 from pret_toolkit.asmedit import warpdel as WD  # noqa: E402

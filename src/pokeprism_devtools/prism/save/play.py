@@ -1,11 +1,11 @@
-"""Building the ROM, and standing in it — prism's :class:`crystal_studio_api.Plays`.
+"""Building the ROM, and standing in it — prism's :class:`crystal_studio_sdk.contract.Plays`.
 
 The other half of the loop, and the only part of the studio that leaves the source
 tree: it runs `make`, patches a save, and opens an emulator. Everything else in
 `studio/` reads and writes `.asm` files; this runs a compiler and a game. It lives
 below the seam because every byte of it is prism's: the `make` targets, the save
 format the patcher writes, the emulator that comes up. The session drives it
-through :class:`Player` and knows none of that — see `crystal_studio_api/plays.py`.
+through :class:`Player` and knows none of that — see `crystal_studio_sdk/contract/plays.py`.
 
 The save, the state file and the backups are `prism-dev`'s. The studio does not
 keep a second game — what it overrides is *where you are standing*, and nothing
@@ -23,7 +23,7 @@ from ...dev_server import inventory, playtest as devplay
 from pret_toolkit.shared import make, paths
 from . import roms
 from pret_toolkit.shared.devtools import make_devtools_dir
-from crystal_studio_api import PlayError
+from crystal_studio_sdk.contract import PlayError
 
 #: The two ROMs this repo builds, and whether each one is the *debug* build — which
 #: is the word `shared/paths.py` uses for the same distinction, so this table is
@@ -112,7 +112,7 @@ def boot(root: Path, emulator: devplay.Emulator, const: str, y: int, x: int, *,
 
 
 class Player:
-    """Prism's :class:`crystal_studio_api.Plays`: `make`, patch prism's save, open SameBoy.
+    """Prism's :class:`crystal_studio_sdk.contract.Plays`: `make`, patch prism's save, open SameBoy.
 
     Thin over the module functions — they carry the argument, the reasons and
     the tests. What the class adds is the two things the seam wants an object

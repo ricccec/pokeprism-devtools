@@ -3,7 +3,7 @@
 `claims()` is prism's whole answer to the mount: it looks only at prism's own
 layout — no family concept, no shared recogniser, nothing that knows another
 hack exists — and returns the built adapter, or a
-:class:`crystal_studio_api.mount.NearMiss` naming the files it needed and did not
+:class:`crystal_studio_sdk.contract.mount.NearMiss` naming the files it needed and did not
 find. What prism is *made of* is `build`
 below: the linter's context, the reader and writer that both take it, and the
 two capabilities (a build-and-boot, text measured against prism's own VWF) that
@@ -16,8 +16,8 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from crystal_studio_api import Hack
-from crystal_studio_api.mount import NearMiss
+from crystal_studio_sdk.contract import Hack
+from crystal_studio_sdk.contract.mount import NearMiss
 from pret_toolkit.shared.paths import RepoNotFound
 
 #: The two files every prism map parser starts from. Their *presence* is what
@@ -59,7 +59,7 @@ def claims(root: Path) -> Hack | NearMiss:
 
 
 def build(root: Path) -> Hack:
-    """The prism :class:`crystal_studio_api.Hack`: reader and writer over one linter."""
+    """The prism :class:`crystal_studio_sdk.contract.Hack`: reader and writer over one linter."""
     from ..maplint.context import LintContext
     from .save.play import Player
     from .read import Reader

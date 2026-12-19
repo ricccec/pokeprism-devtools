@@ -41,7 +41,7 @@ from .. import consts
 from pret_toolkit.shared.overworld.blockdata import BlockData
 from pret_toolkit.shared.edits import Edit
 from .mapspec import MapSpec
-from crystal_studio_api import (BLOCKS, FISHGROUPS, GROUPS, LANDMARKS, MUSIC, PERMISSIONS,
+from crystal_studio_sdk.contract import (BLOCKS, FISHGROUPS, GROUPS, LANDMARKS, MUSIC, PERMISSIONS,
                       TILESETS, TIMES, Action, ActionError, Field, Result)
 
 #: The `permission` a map_header takes — its third argument, and a bare `const`

@@ -12,7 +12,7 @@ from ..prism.battles import trainercite, trainerparty, wilddata
 
 from ..prism.maps import mapsource
 from .context import LintContext
-from crystal_studio_api import Diagnostic, Severity
+from crystal_studio_sdk.contract import Diagnostic, Severity
 
 _TRAINER_RE = re.compile(r"^\s*trainer\s+(\w+)\s*,\s*(\w+)\s*,\s*(\w+)\s*,")
 _WILDMAP_RE = re.compile(r"^\s*wildmap\s+(\w+)")

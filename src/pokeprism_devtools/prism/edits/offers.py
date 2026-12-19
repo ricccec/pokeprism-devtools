@@ -26,8 +26,8 @@ from __future__ import annotations
 from functools import lru_cache
 from pathlib import Path
 
-import crystal_studio_api as contract
-from crystal_studio_api import Action
+import crystal_studio_sdk.contract as contract
+from crystal_studio_sdk.contract import Action
 from .. import consts
 from ..battles import trainerparty, trainerstats
 from ..events import eventflags

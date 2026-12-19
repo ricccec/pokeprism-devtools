@@ -28,8 +28,8 @@ from ..events import eventheader as eh
 from ..maps import mapedit
 from . import objedit, props
 from .content import HIDDEN, ITEMBALL, TMHM, TREE
-from crystal_studio_api import TextRef
-from crystal_studio_api import Ref
+from crystal_studio_sdk.contract import TextRef
+from crystal_studio_sdk.contract import Ref
 
 
 def prefill(root: Path, label: str, const: str, ref: Ref,

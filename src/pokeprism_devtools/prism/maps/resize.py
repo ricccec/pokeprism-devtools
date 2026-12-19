@@ -11,7 +11,7 @@ from __future__ import annotations
 from pathlib import Path
 
 from pret_toolkit.shared.edits import Edit
-from crystal_studio_api import Action, ActionError, Field, Result
+from crystal_studio_sdk.contract import Action, ActionError, Field, Result
 from pret_toolkit.asmedit import mapresize
 from pret_toolkit.asmedit.mapresize import MapShape, Standing
 from ..edits.objedit import MapEdit, S_X, S_Y, T_X, T_Y, W_X, W_Y, X, Y

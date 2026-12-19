@@ -22,7 +22,7 @@ The protocol (see `hacks/mount.py` for the whole seam):
     sprite_hint(map_const, sprite) -> str
     warm() / forget()                        the constants caches
 
-A refusal is a :class:`crystal_studio_api.Refused` carrying the reason — the session
+A refusal is a :class:`crystal_studio_sdk.contract.Refused` carrying the reason — the session
 turns it into its own error, the form shows the sentence. Everything here
 raises that rather than a studio exception, because an adapter that imported
 the session to refuse it would have the dependency pointing the wrong way.
@@ -34,7 +34,7 @@ from pathlib import Path
 
 from pret_toolkit.asmedit import warpdel
 from pret_toolkit.asmedit.warpdel import DeadDoor, WarpGrammar, WarpMacro
-from crystal_studio_api import Refused
+from crystal_studio_sdk.contract import Refused
 from .events import eventheader
 from .maps import mapsource
 from .sprites import spritepack
@@ -205,7 +205,7 @@ class Writer:
     def deletion(self, label: str, const: str, ref):
         """The action `d` would run on this row.
 
-        Raises :class:`crystal_studio_api.Refused` for the things that cannot be deleted,
+        Raises :class:`crystal_studio_sdk.contract.Refused` for the things that cannot be deleted,
         and says *why* — which beats an absent key, because the reason is the
         interesting part.
         """

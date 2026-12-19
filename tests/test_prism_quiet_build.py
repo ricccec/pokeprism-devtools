@@ -18,7 +18,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "src"))
 
-from crystal_studio_api import Plays  # noqa: E402
+from crystal_studio_sdk.contract import Plays  # noqa: E402
 from pokeprism_devtools.prism.save import play  # noqa: E402  # pyright: ignore[reportMissingTypeStubs]
 from pret_toolkit.shared import make as make_mod  # noqa: E402
 

@@ -21,7 +21,7 @@ We say this openly because AI assistance fundamentally shaped how the project wa
 
 ```bash
 pip install git+https://github.com/ricccec/pret-toolkit \
-            git+https://github.com/ricccec/crystal-studio-api \
+            git+https://github.com/ricccec/crystal-studio-sdk \
             git+https://github.com/ricccec/pokeprism-devtools
 ```
 

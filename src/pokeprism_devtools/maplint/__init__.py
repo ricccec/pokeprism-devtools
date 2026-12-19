@@ -35,11 +35,11 @@ from collections.abc import Callable
 from pathlib import Path
 from typing import TYPE_CHECKING
 
-from crystal_studio_api import Diagnostic, Severity
+from crystal_studio_sdk.contract import Diagnostic, Severity
 from pret_toolkit.shared.devtools import make_devtools_dir
 from ..prism import claim
 from pret_toolkit.shared.paths import RepoNotFound, find_repo_root
-from crystal_studio_api.suppressions import apply_suppressions
+from crystal_studio_sdk.contract.suppressions import apply_suppressions
 
 if TYPE_CHECKING:
     from .context import LintContext

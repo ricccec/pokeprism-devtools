@@ -36,7 +36,7 @@ from ..maps import mapedit, warps
 from . import objedit, props
 from ..maps.scaffold import ScaffoldError
 from ..dialogue.text import TextError
-from crystal_studio_api import (FISHGROUPS, LANDMARKS, MAPS, MUSIC, PERMISSIONS, TILESETS,
+from crystal_studio_sdk.contract import (FISHGROUPS, LANDMARKS, MAPS, MUSIC, PERMISSIONS, TILESETS,
                       TIMES, Action, ActionError, Field, Result)
 from .content import (BOULDER, HIDDEN, ITEMBALL, ROCK, TMHM, TREE, AddNpc,
                       AddProp, AddSignpost, AddTrainer, _Placed)
